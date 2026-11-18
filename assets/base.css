@@ -335,3 +335,96 @@ address {
     padding-block: var(--space-16);
   }
 }
+
+/* Scroll motion: progressive enhancement, CSS only (no JavaScript, so the strict CSP and plain
+   static hosting still work). Off for reduced-motion; the scroll-driven parts only apply in
+   browsers that support animation-timeline, everyone else simply sees the static page. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero text rises in on load. */
+  .hero__inner > * {
+    animation: kit-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero__inner > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+  .hero__inner > :nth-child(3) {
+    animation-delay: 160ms;
+  }
+  .hero__inner > :nth-child(4) {
+    animation-delay: 240ms;
+  }
+  .hero__inner > :nth-child(n + 5) {
+    animation-delay: 320ms;
+  }
+  @keyframes kit-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    /* The hero photo drifts slower than the page, like looking through a window. */
+    .hero__art:has(img) {
+      overflow: clip;
+    }
+    .hero__art img {
+      animation: kit-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 70vh;
+    }
+    @keyframes kit-drift {
+      from {
+        transform: scale(1);
+      }
+      to {
+        transform: translateY(6%) scale(1.07);
+      }
+    }
+
+    /* Each block of a section rises as it enters the screen. */
+    main > section:not(.hero) > * {
+      animation: kit-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+    @keyframes kit-reveal {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* A thin reading-progress bar in the accent colour. */
+    body::before {
+      content: '';
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline: 0;
+      height: 3px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      animation: kit-progress linear both;
+      animation-timeline: scroll(root block);
+      z-index: 60;
+      pointer-events: none;
+    }
+    :lang(ar) body::before {
+      transform-origin: 100% 50%;
+    }
+    @keyframes kit-progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+}
